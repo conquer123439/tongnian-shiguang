@@ -1,0 +1,21 @@
+# Local secrets and configuration
+.env
+.env.*
+!.env.example
+
+# Runtime caches and generated images
+generated/
+app/generated/
+images-generated/
+node_modules/
+app/node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local QA and editor files
+.verify-edge-profile/
+.verify-shots/
+.DS_Store
+Thumbs.db
+*.log

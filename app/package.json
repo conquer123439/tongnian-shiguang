@@ -1,0 +1,10 @@
+{
+  "name": "tongnian-shiguang",
+  "version": "1.0.0",
+  "private": true,
+  "description": "童年拾光：计算机科学导论问答、童年对话与可选 AI 插画生成",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="童年拾光：完成计算机科学导论知识问答，和未来的自己聊聊天，再选一幅童年画面。">
+    <title>童年拾光｜计算机科学导论知识问答</title>
+
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #243746;
+            --muted: #647079;
+            --paper: #fffdf8;
+            --line: #eadfcd;
+            --coral: #ee8666;
+            --coral-deep: #b84f36;
+            --teal: #2f857d;
+            --gold: #f3bf62;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 44px 18px 64px;
+            color: var(--ink);
+            font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+            background:
+                radial-gradient(circle at 8% 8%, rgba(243, 191, 98, 0.2), transparent 34%),
+                radial-gradient(circle at 92% 18%, rgba(238, 134, 102, 0.16), transparent 32%),
+                linear-gradient(180deg, #fff9ef 0%, #f9f2e6 100%);
+            background-attachment: fixed;
+        }
+
+        #quizIntro,
+        #quiz,
+        #quizResult {
+            width: min(100%, 760px);
+            background: rgba(255, 253, 248, 0.94);
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            box-shadow: 0 20px 60px rgba(74, 58, 37, 0.1);
+        }
+
+        #quizIntro {
+            padding: 36px 36px 30px;
+            margin-bottom: 18px;
+        }
+
+        #quizIntro::before {
+            content: "童年拾光 · LITTLE MOMENTS";
+            display: block;
+            margin-bottom: 14px;
+            color: var(--teal);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+        }
+
+        h1 {
+            margin: 0 0 14px;
+            color: var(--ink);
+            font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+            font-size: clamp(29px, 5vw, 43px);
+            font-weight: 700;
+            line-height: 1.22;
+            letter-spacing: 0.02em;
+        }
+
+        #quizIntro p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.85;
+        }
+
+        #quiz,
+        #quizResult {
+            padding: 30px 36px 36px;
+        }
+
+        #quizProgress {
+            margin: 0;
+            color: var(--teal);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+        }
+
+        #quizQuestion {
+            margin: 10px 0 22px;
+            font-size: clamp(20px, 2.8vw, 27px);
+            font-weight: 650;
+            line-height: 1.55;
+            white-space: pre-line;
+        }
+
+        #quizOptions {
+            display: grid;
+            gap: 12px;
+        }
+
+        #quizOptions br,
+        #options br {
+            display: none;
+        }
+
+        #quizOptions label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border: 1.5px solid #e8dfd2;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.68);
+            font-size: 15px;
+            line-height: 1.55;
+            cursor: pointer;
+            transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+        }
+
+        #quizOptions label:hover {
+            border-color: var(--teal);
+            background: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        #quizOptions label:has(input:checked) {
+            border-color: var(--teal);
+            background: #eef8f6;
+        }
+
+        #quizOptions input,
+        #options input {
+            flex: none;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--teal);
+        }
+
+        #quizFeedback {
+            min-height: 1.7em;
+            margin: 18px 0 4px;
+            color: var(--coral-deep);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        #quizExplanation {
+            min-height: 1.8em;
+            margin: 0 0 20px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        button {
+            border: 0;
+            border-radius: 999px;
+            padding: 11px 24px;
+            background: var(--ink);
+            color: #ffffff;
+            font: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(36, 55, 70, 0.16);
+            transition: background 0.18s ease, transform 0.18s ease;
+        }
+
+        button:hover {
+            background: var(--teal);
+            transform: translateY(-1px);
+        }
+
+        button:focus-visible,
+        input:focus-visible {
+            outline: 3px solid rgba(47, 133, 125, 0.34);
+            outline-offset: 3px;
+        }
+
+        #quizResult h2 {
+            margin: 0 0 8px;
+            font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+            font-size: 32px;
+        }
+
+        #quizResult p {
+            margin: 0 0 22px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        dialog {
+            width: min(620px, calc(100vw - 32px));
+            max-height: calc(100vh - 32px);
+            overflow: auto;
+            margin: auto;
+            padding: 32px;
+            border: 1px solid #f0dcc5;
+            border-radius: 28px;
+            background: #fffaf2;
+            color: var(--ink);
+            box-shadow: 0 30px 80px rgba(34, 49, 63, 0.25);
+        }
+
+        dialog::backdrop {
+            background: rgba(29, 42, 52, 0.58);
+            backdrop-filter: blur(6px);
+        }
+
+        #result {
+            min-height: 1.5em;
+            margin: 0 0 8px;
+            color: var(--coral-deep);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        #question {
+            margin: 0 0 20px;
+            font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+            font-size: clamp(22px, 3vw, 29px);
+            font-weight: 650;
+            line-height: 1.48;
+        }
+
+        #answer {
+            display: block !important;
+            width: 100%;
+            margin-bottom: 16px;
+            padding: 13px 16px;
+            border: 1.5px solid #e3d6c7;
+            border-radius: 14px;
+            background: #ffffff;
+            color: var(--ink);
+            font: inherit;
+            font-size: 15px;
+        }
+
+        #answer::placeholder {
+            color: #9a8d82;
+        }
+
+        #options {
+            margin: 4px 0 18px;
+            gap: 10px;
+        }
+
+        #options label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            border: 1.5px solid var(--line);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.66);
+            line-height: 1.55;
+            cursor: pointer;
+        }
+
+        #options label:hover {
+            border-color: var(--teal);
+        }
+
+        #options input {
+            accent-color: var(--coral);
+        }
+
+        #chatBox button {
+            margin-right: 8px;
+        }
+
+        #chatBox button[onclick="closeChat()"] {
+            border: 1.5px solid #e2d7c8;
+            background: transparent;
+            color: var(--muted);
+            box-shadow: none;
+        }
+
+        #chatBox button[onclick="closeChat()"]:hover {
+            background: #ffffff;
+            color: var(--ink);
+        }
+
+        #pictureLayer {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: black;
+        }
+
+        #pictureLayer.is-open {
+            display: block;
+        }
+
+        #pictureLayer img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #pictureLayer button {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            padding: 8px 16px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 999px;
+            background: rgba(255, 250, 242, 0.92);
+            color: var(--ink);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+        }
+
+        #sceneStatus {
+            position: absolute;
+            left: 16px;
+            bottom: 16px;
+            margin: 0;
+            padding: 6px 10px;
+            color: black;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 999px;
+            font: 13px/1.4 "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        #sceneStatus:empty {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 22px 12px 44px;
+            }
+
+            #quizIntro {
+                padding: 28px 22px 24px;
+                margin-bottom: 12px;
+            }
+
+            #quizIntro h1 {
+                font-size: clamp(24px, 6.7vw, 29px);
+            }
+
+            #quiz,
+            #quizResult {
+                padding: 24px 18px 28px;
+            }
+
+            dialog {
+                padding: 26px 20px;
+            }
+
+            #chatBox button {
+                margin-top: 6px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="quizIntro">
+        <h1>计算机科学导论知识问答</h1>
+        <p>共 10 道题，内容包括计算机基础、算法、贪心算法、网络和网页编程。</p>
+    </div>
+
+    <div id="quiz">
+        <p id="quizProgress"></p>
+        <h2 id="quizQuestion"></h2>
+        <div id="quizOptions"></div>
+        <p id="quizFeedback"></p>
+        <p id="quizExplanation"></p>
+        <button id="quizNextButton" onclick="handleButton()">提交答案</button>
+    </div>
+
+    <div id="quizResult" style="display: none;"></div>
+
+    <dialog id="chatBox">
+        <p id="result"></p>
+        <h3 id="question"></h3>
+
+        <input id="answer" type="text" placeholder="请输入年龄">
+
+        <div id="options" style="display: none;">
+            <label>
+                <input type="radio" name="childhood" value="西瓜，风扇，老房子"
+                       data-image="images/watermelon-summer.png"
+                       onclick="showScene(this)">
+                西瓜，风扇，老房子
+            </label><br>
+
+            <label>
+                <input type="radio" name="childhood" value="野花，公园，放风筝"
+                       data-image="images/flowers-kite.png"
+                       onclick="showScene(this)">
+                野花，公园，放风筝
+            </label><br>
+
+            <label>
+                <input type="radio" name="childhood" value="落叶，中秋，看月亮"
+                       data-image="images/autumn-moon.png"
+                       onclick="showScene(this)">
+                落叶，中秋，看月亮
+            </label><br>
+
+            <label>
+                <input type="radio" name="childhood" value="雪花，雪人，好朋友"
+                       data-image="images/snow-friends.png"
+                       onclick="showScene(this)">
+                雪花，雪人，好朋友
+            </label>
+        </div>
+
+        <button id="nextButton" onclick="nextStep()">确定</button>
+        <button onclick="closeChat()">关闭</button>
+    </dialog>
+
+    <div id="pictureLayer">
+        <img id="sceneImage" src="" alt="">
+        <p id="sceneStatus"></p>
+        <button onclick="hidePicture()">返回</button>
+    </div>
+
+    <script>
+        var questions = [
+            {
+                question: "1 字节（Byte）等于多少比特（bit）？",
+                options: ["2 比特", "4 比特", "8 比特", "16 比特"],
+                answer: 2,
+                explanation: "1 字节等于 8 比特。比特是计算机中最基本的信息单位。"
+            },
+            {
+                question: "冯·诺依曼结构的基本思想之一是什么？",
+                options: [
+                    "程序和数据都以二进制形式存放在存储器中",
+                    "计算机不需要存储器",
+                    "程序只能写在硬盘里，不能进入内存",
+                    "计算机必须连接互联网才能运行"
+                ],
+                answer: 0,
+                explanation: "冯·诺依曼结构的重要思想是存储程序：程序和数据都存放在存储器中，由 CPU 读取和执行。"
+            },
+            {
+                question: "在有序数组中使用二分查找，通常的时间复杂度是多少？",
+                options: ["O(1)", "O(log n)", "O(n)", "O(n²)"],
+                answer: 1,
+                explanation: "二分查找每次把搜索范围缩小一半，因此通常是 O(log n)。"
+            },
+            {
+                question: "使用贪心算法，用 1、5、10、20 元硬币凑出 36 元时，按照每次选择最大面值的思路，选择顺序是什么？",
+                options: [
+                    "20、10、5、1",
+                    "10、10、10、5、1",
+                    "5、5、5、5、5、5、5、1",
+                    "1、1、1、1，然后再选择其他硬币"
+                ],
+                answer: 0,
+                explanation: "贪心算法每一步选择当前最大的可行面值：20 + 10 + 5 + 1 = 36。"
+            },
+            {
+                question: "硬币面值为 1、3、4，要凑出 6 元。贪心算法先选 4，再选 1、1。这说明什么？",
+                options: [
+                    "贪心算法一定错误",
+                    "贪心算法不一定得到全局最优解",
+                    "贪心算法不能解决任何问题",
+                    "4 不是合法的硬币面值"
+                ],
+                answer: 1,
+                explanation: "4 + 1 + 1 需要 3 枚硬币，而最优方案是 3 + 3。贪心算法选择局部最优，但不一定得到全局最优。"
+            },
+            {
+                question: "快速排序（Quicksort）的平均时间复杂度通常是多少？",
+                options: ["O(1)", "O(log n)", "O(n log n)", "O(n²) 且永远如此"],
+                answer: 2,
+                explanation: "快速排序平均情况下是 O(n log n)，但在极端划分情况下可能退化到 O(n²)。"
+            },
+            {
+                question: "LAN 是哪一种网络？",
+                options: ["局域网", "城域网", "广域网", "个人文件网络"],
+                answer: 0,
+                explanation: "LAN 是 Local Area Network 的缩写，中文是局域网。"
+            },
+            {
+                question: "以太网发生通信冲突后，指数退避的主要作用是什么？",
+                options: [
+                    "让所有设备立刻同时重试",
+                    "让等待时间范围逐渐扩大，降低再次冲突的概率",
+                    "把网线变得更长",
+                    "删除发生冲突的数据"
+                ],
+                answer: 1,
+                explanation: "指数退避会逐渐扩大随机等待时间，让多个设备不容易在同一时刻再次发送。"
+            },
+            {
+                question: "下面这句 JavaScript 的作用是什么？\ndocument.getElementById(\"result\").textContent = z;",
+                options: [
+                    "创建一个新的计算机",
+                    "找到 id 为 result 的网页元素，并显示 z",
+                    "删除 result 元素",
+                    "把网页保存成图片"
+                ],
+                answer: 1,
+                explanation: "getElementById 用 id 查找元素，textContent 可以修改元素中显示的文字。"
+            },
+            {
+                question: "setTimeout(run_clock, 1000) 的意思是什么？",
+                options: [
+                    "立刻执行 run_clock 一千次",
+                    "让 run_clock 永远停止",
+                    "约 1000 毫秒后调用一次 run_clock",
+                    "把 run_clock 变成一个 HTML 标签"
+                ],
+                answer: 2,
+                explanation: "setTimeout 会安排一次将来的调用。这里大约等待 1000 毫秒后执行 run_clock。"
+            }
+        ];
+
+        var currentQuestion = 0;
+        var score = 0;
+        var answered = false;
+
+        function renderQuestion() {
+            var item = questions[currentQuestion];
+            var optionsHTML = "";
+
+            document.getElementById("quizProgress").textContent =
+                "第 " + (currentQuestion + 1) + " / " + questions.length + " 题";
+            document.getElementById("quizQuestion").textContent = item.question;
+
+            for (var i = 0; i < item.options.length; i++) {
+                optionsHTML +=
+                    '<label>' +
+                    '<input type="radio" name="quizAnswer" value="' + i + '">' +
+                    item.options[i] +
+                    '</label><br>';
+            }
+
+            document.getElementById("quizOptions").innerHTML = optionsHTML;
+            document.getElementById("quizFeedback").textContent = "";
+            document.getElementById("quizExplanation").textContent = "";
+            document.getElementById("quizNextButton").textContent = "提交答案";
+            answered = false;
+        }
+
+        function getSelectedAnswer() {
+            var choices = document.getElementsByName("quizAnswer");
+
+            for (var i = 0; i < choices.length; i++) {
+                if (choices[i].checked) {
+                    return Number(choices[i].value);
+                }
+            }
+
+            return -1;
+        }
+
+        function checkAnswer() {
+            var selected = getSelectedAnswer();
+
+            if (selected === -1) {
+                alert("请先选择一个答案。");
+                return;
+            }
+
+            var item = questions[currentQuestion];
+            var choices = document.getElementsByName("quizAnswer");
+
+            if (selected === item.answer) {
+                score++;
+                document.getElementById("quizFeedback").textContent = "回答正确！";
+            } else {
+                document.getElementById("quizFeedback").textContent =
+                    "回答错误。正确答案是：" + item.options[item.answer];
+            }
+
+            document.getElementById("quizExplanation").textContent = item.explanation;
+
+            for (var i = 0; i < choices.length; i++) {
+                choices[i].disabled = true;
+            }
+
+            answered = true;
+            if (currentQuestion === questions.length - 1) {
+                document.getElementById("quizNextButton").textContent = "查看结果";
+            } else {
+                document.getElementById("quizNextButton").textContent = "下一题";
+            }
+        }
+
+        function handleButton() {
+            if (!answered) {
+                checkAnswer();
+                return;
+            }
+
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        var rewardClicks = 0;
+
+        function showResult() {
+            document.getElementById("quizIntro").style.display = "none";
+            document.getElementById("quiz").style.display = "none";
+
+            var panel = document.getElementById("quizResult");
+            panel.style.display = "block";
+            panel.innerHTML =
+                "<h2>游戏结束</h2>" +
+                "<p>你的得分是：" + score + " / " + questions.length + "</p>" +
+                '<button onclick="claimReward()">领取奖励</button>';
+
+            rewardClicks = 0;
+        }
+
+        function claimReward() {
+            rewardClicks++;
+
+            // 第一次点击没有反应，第二次点击才弹出对话窗
+            if (rewardClicks === 1) {
+                return;
+            }
+
+            openChat();
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById("quiz").style.display = "block";
+            document.getElementById("quizResult").style.display = "none";
+            renderQuestion();
+        }
+
+        var step = 1;
+        var userAge = "";
+        var userActivity = "";
+        var aiAvailable = false;
+        var sceneRequestId = 0;
+        var sceneController = null;
+
+        function openChat() {
+            step = 1;
+            userAge = "";
+            userActivity = "";
+
+            document.getElementById("result").textContent = "";
+            document.getElementById("question").textContent =
+                "你好啊，请问你几岁的我";
+
+            document.getElementById("answer").value = "";
+            document.getElementById("answer").placeholder = "请输入年龄";
+            document.getElementById("answer").style.display = "inline";
+            document.getElementById("options").style.display = "none";
+            document.getElementById("nextButton").style.display = "inline";
+
+            var radios = document.getElementsByName("childhood");
+            for (var i = 0; i < radios.length; i++) {
+                radios[i].checked = false;
+            }
+
+            hidePictureLayerOnly();
+            document.getElementById("chatBox").showModal();
+        }
+
+        function nextStep() {
+            var answer = document.getElementById("answer").value.trim();
+
+            if (step === 1) {
+                userAge = answer;
+
+                if (answer !== "") {
+                    document.getElementById("question").textContent =
+                        "你现在在干什么呢，有实现小时候的梦想吗";
+                } else {
+                    document.getElementById("question").textContent =
+                        "未来的我好高冷啊，你现在在干什么呢";
+                }
+
+                document.getElementById("answer").value = "";
+                document.getElementById("answer").placeholder = "请输入文字";
+                document.getElementById("result").textContent = "";
+                step = 2;
+
+            } else if (step === 2) {
+                if (answer === "") {
+                    document.getElementById("result").textContent =
+                        "请先输入文字。";
+                    return;
+                }
+
+                userActivity = answer;
+                document.getElementById("result").textContent = "好棒啊";
+
+                document.getElementById("question").textContent =
+                    "你印象里的童年是什么";
+                document.getElementById("answer").value = "";
+                document.getElementById("answer").placeholder =
+                    "可以再补充一句童年回忆，AI会参考它生成图片";
+                document.getElementById("answer").style.display = "inline";
+                document.getElementById("options").style.display = "grid";
+                document.getElementById("nextButton").style.display = "none";
+                step = 3;
+            }
+        }
+
+        function resetSceneRequest() {
+            sceneRequestId++;
+            if (sceneController) {
+                sceneController.abort();
+                sceneController = null;
+            }
+            document.getElementById("sceneStatus").textContent = "";
+        }
+
+        function showScene(radio) {
+            var detail = document.getElementById("answer").value.trim();
+            document.getElementById("chatBox").close();
+
+            var fallback = radio.getAttribute("data-image");
+            var image = document.getElementById("sceneImage");
+            var status = document.getElementById("sceneStatus");
+
+            image.onerror = function () {
+                if (image.getAttribute("src") !== fallback) {
+                    image.src = fallback;
+                    image.alt = radio.value;
+                    status.textContent = "AI 图片加载失败，已显示备用图片。";
+                }
+            };
+
+            image.src = fallback;
+            image.alt = radio.value;
+            document.getElementById("pictureLayer").classList.add("is-open");
+
+            resetSceneRequest();
+
+            if (!aiAvailable) {
+                return;
+            }
+
+            var requestId = sceneRequestId;
+            sceneController = new AbortController();
+            status.textContent = "正在根据你的回答生成 AI 图片……";
+
+            fetch("/api/generate-image", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    age: userAge,
+                    activity: userActivity,
+                    childhood: radio.value,
+                    detail: detail
+                }),
+                signal: sceneController.signal
+            })
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error("图片接口返回了错误状态 " + response.status);
+                    }
+                    return response.json();
+                })
+                .then(function (data) {
+                    if (requestId !== sceneRequestId) {
+                        return;
+                    }
+                    if (!data || !data.imageUrl) {
+                        throw new Error("图片接口没有返回图片地址");
+                    }
+                    image.alt = "AI 生成的" + radio.value;
+                    image.src = data.imageUrl;
+                    status.textContent = "";
+                    sceneController = null;
+                })
+                .catch(function (error) {
+                    if (error && error.name === "AbortError") {
+                        return;
+                    }
+                    if (requestId === sceneRequestId) {
+                        status.textContent = "AI 生成失败，已显示备用图片。";
+                    }
+                });
+        }
+
+        function hidePictureLayerOnly() {
+            resetSceneRequest();
+            document.getElementById("pictureLayer").classList.remove("is-open");
+        }
+
+        function hidePicture() {
+            hidePictureLayerOnly();
+            document.getElementById("chatBox").showModal();
+        }
+
+        function closeChat() {
+            document.getElementById("chatBox").close();
+        }
+
+        document.addEventListener("keydown", function (event) {
+            var layer = document.getElementById("pictureLayer");
+            if (event.key === "Escape" && layer.classList.contains("is-open")) {
+                event.preventDefault();
+                hidePicture();
+            }
+        });
+
+        if (location.protocol === "http:" || location.protocol === "https:") {
+            fetch("/api/health")
+                .then(function (response) {
+                    return response.ok ? response.json() : null;
+                })
+                .then(function (data) {
+                    if (data && data.ok) {
+                        aiAvailable = true;
+                    }
+                })
+                .catch(function () {
+                    // 没有后端时继续使用本地备用图片
+                });
+        }
+
+        renderQuestion();
+    </script>
+
+</body>
+</html>
